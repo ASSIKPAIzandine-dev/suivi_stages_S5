@@ -6,7 +6,6 @@ from .offre import Offre
 # Create your models here.
 class Candidature(models.Model):
 
-    statut = models.CharField(max_length=20)
     date_depot = models.DateField(auto_now=True)
     etudiant = models.ForeignKey(
         Etudiant, on_delete=models.PROTECT, related_name="candidatures"

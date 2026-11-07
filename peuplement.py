@@ -117,3 +117,4 @@ Stage.objects.create(
 )
 
 print("Base de données peuplée avec succès !")
+

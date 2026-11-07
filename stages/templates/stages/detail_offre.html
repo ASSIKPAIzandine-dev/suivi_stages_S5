@@ -1,32 +1,68 @@
-{% extends "stages/base.html" %} {% block title %}{{ offre.titre }} — Offre de
-stage{% endblock %} {% block content %}
-<article>
-  <h2>{{ offre.titre }}</h2>
+{% extends "stages/base.html" %} {% block title %}{{ offre.titre }} — Offre de stage{% endblock %}
 
-  <p>
-    <strong>Entreprise :</strong>
-    <a href="{% url 'stages:detail_entreprise' offre.entreprise.pk %}">
-      {{ offre.entreprise.nom }}
-    </a>
-    ({{ offre.entreprise.ville }})
+
+  
+{% block content %}
+  <h1>{{ offre.title }}</h1>
+
+  <p class="chapeau">
+    Proposé par
+    <a href="{% url 'stages:detail_entreprise' offre.entreprise.pk %}">{{ offre.entreprise.nom }}</a>,
+    à {{ offre.entreprise.ville }}.
   </p>
 
+  <dl>
+    <dt>Période</dt><dd>du {{ offre.date_debut }} au {{ offre.date_fin }}</dd>
+    <dt>Places</dt>
+    <dd>
+      {% if offre.places_restantes %}
+        {{ offre.places_restantes }} restante{{ offre.places_restantes|pluralize }} sur {{ offre.nb_places }}
+      {% else %}
+        <strong>complète</strong> ({{ offre.nb_places }} place{{ offre.nb_places|pluralize }})
+      {% endif %}
+    </dd>
+    <dt>Candidatures reçues</dt><dd>{{ candidatures_nb }}</dd>
+    <dt>Compétences demandées</dt>
+    <dd>
+      {% for competence in offre.competences.all %}
+        <span class="etiquette">{{ competence.libelle }}</span>
+      {% empty %}
+        <span class="discret">aucune précisée</span>
+      {% endfor %}
+    </dd>
+  </dl>
+
+  <h2>Description</h2>
+  <p>{{ offre.description }}</p>
+
+  <h2>Candidatures</h2>
+
+  <ul>
+    {% for candidature in offre.candidatures.all %}
+      <li>
+        {{ candidature.date_depot }} - {{ candidature.etudiant.matricule }}
+        {% if candidature.statut == 'DEPOSEE' %}
+          <form method="post" action="{% url 'stages:changer_statut_candidature' candidature.pk %}">
+            {% csrf_token %}
+            <button name="statut" value="REFUSEE">Refuser ❌</button>
+            <button name="statut" value="RETENUE">Retenir ✅</button>
+          </form>
+        {% elif candidature.statut == 'REFUSEE' %}
+          - <em>Refusée ! 😭</em>
+        {% elif candidature.statut == 'RETENUE' %}
+          - <em>Retenue ! 🥳</em>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="discret">aucune candidature</li>
+    {% endfor %}
+  </ul>
+
   <p>
-    <strong>Dates :</strong> du {{ offre.date_debut }} au {{ offre.date_fin }}
+    <a href="{% url 'stages:candidater_offre' offre.pk 1 %}">Candidater !</a>
   </p>
 
-  <p><strong>Places :</strong> {{ offre.nb_places }}</p>
-
-  <p>
-    <strong>Compétences demandées :</strong>
-    {{ offre.competences.all|join:", " |default:"aucune" }}
-  </p>
-
-  <h3>Description</h3>
-  <p>{{ offre.description|linebreaks }}</p>
-</article>
-
-<p>
-  <a href="{% url 'stages:liste_offres' %}">Retour aux offres</a>
-</p>
+  <p><a href="{% url 'stages:liste_offres' %}">Retour aux offres</a></p>
 {% endblock %}
+
+
