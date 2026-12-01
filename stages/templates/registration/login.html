@@ -1,0 +1,15 @@
+{% extends "stages/base.html" %} {% block title %} Connexioin {% endblock %}
+
+{% block content %}
+
+<h1>Connexion </h1>
+<form action="" method="post">
+    {% csrf_token %}
+    {{ form}}
+
+    <!-- <input type="hidden" name="next" id="" value="{{next}}" > -->
+    <button type="submit"> Se connecter </button>
+</form>
+
+{% endblock content %}
+
